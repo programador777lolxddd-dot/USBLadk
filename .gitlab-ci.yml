@@ -1,0 +1,79 @@
+stages:
+  - test
+  - build
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  GIT_DEPTH: "1"
+
+.flutter_linux:
+  image: ghcr.io/cirruslabs/flutter:3.44.0
+  before_script:
+    - flutter --version
+    - flutter config --no-analytics
+
+test:
+  extends: .flutter_linux
+  stage: test
+  script:
+    - flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
+    - flutter pub get
+    - flutter analyze --no-pub
+    - flutter test --no-pub
+
+build_android:
+  extends: .flutter_linux
+  stage: build
+  script:
+    - flutter create --platforms=android --org com.usbladk --project-name usbladk .
+    - python3 scripts/bootstrap_android.py
+    - flutter pub get
+    - flutter build apk --debug
+    - mkdir -p dist
+    - cp build/app/outputs/flutter-apk/app-debug.apk dist/USBLadk-Android-debug.apk
+  artifacts:
+    name: "USBLadk-Android-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/USBLadk-Android-debug.apk
+    expire_in: 14 days
+
+build_linux:
+  extends: .flutter_linux
+  stage: build
+  before_script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+    - flutter --version
+  script:
+    - flutter config --enable-linux-desktop
+    - flutter create --platforms=linux --org com.usbladk --project-name usbladk .
+    - flutter pub get
+    - flutter build linux --release
+    - mkdir -p dist
+    - tar -czf dist/USBLadk-Linux-x64.tar.gz -C build/linux/x64/release/bundle .
+  artifacts:
+    name: "USBLadk-Linux-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/USBLadk-Linux-x64.tar.gz
+    expire_in: 14 days
+
+build_windows:
+  stage: build
+  tags:
+    - saas-windows-medium-amd64
+  script:
+    - $FlutterPath = Join-Path $env:TEMP 'usbladk-flutter'
+    - if (-not (Test-Path (Join-Path $FlutterPath 'bin\flutter.bat'))) { git clone -b stable --depth 1 https://github.com/flutter/flutter.git $FlutterPath; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+    - $Flutter = Join-Path $FlutterPath 'bin\flutter.bat'
+    - '& $Flutter --version'
+    - '& $Flutter config --enable-windows-desktop'
+    - '& $Flutter create --platforms=windows --org com.usbladk --project-name usbladk .'
+    - '& $Flutter pub get'
+    - '& $Flutter build windows --release'
+    - New-Item -ItemType Directory -Force -Path dist | Out-Null
+    - Compress-Archive -Path 'build\windows\x64\runner\Release\*' -DestinationPath 'dist\USBLadk-Windows-x64.zip' -Force
+  artifacts:
+    name: "USBLadk-Windows-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/USBLadk-Windows-x64.zip
+    expire_in: 14 days
