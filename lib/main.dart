@@ -289,7 +289,7 @@ class _HomePageState extends State<HomePage> {
               Text(_message, textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 22),
-              const Center(child: Text('USBLadk 0.1.0 · Xevrion Dev · MIT',
+              const Center(child: Text('USBLadk 0.1.0 · Xevrion Dev · Apache 2.0',
                 style: TextStyle(color: Colors.white38, fontSize: 12))),
             ],
           ),
