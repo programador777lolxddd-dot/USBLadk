@@ -1,93 +1,90 @@
+<div align="center">
+
+<img src="assets/usbladk.svg" alt="USBLadk" width="116">
+
 # USBLadk
 
+**Tu imagen. Tu USB. Tu arranque.**
 
+Aplicación de código abierto para grabar imágenes **ISO / IMG** en memorias USB desde **Linux, Windows y Android**.
 
-## Getting started
+[![GitLab CI](https://gitlab.com/Xevrion/usbladk/badges/main/pipeline.svg)](https://gitlab.com/Xevrion/usbladk/-/pipelines)
+![Version](https://img.shields.io/badge/version-0.1.0-14b8ff)
+![MIT](https://img.shields.io/badge/license-MIT-blue)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+[Descargas de CI](https://gitlab.com/Xevrion/usbladk/-/pipelines) · [Código fuente](https://gitlab.com/Xevrion/usbladk) · [Reportar error](https://gitlab.com/Xevrion/usbladk/-/issues)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+</div>
 
-## Add your files
+---
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## ¿Qué puede hacer?
 
+- **ISO / IMG:** seleccionar una imagen local y validar su tamaño.
+- **USB real:** detectar unidades USB, sin presentar discos internos como destino.
+- **Protección:** confirmación explícita, tamaño comprobado y advertencias antes de sobrescribir.
+- **Escritura por bloques:** no se limita a copiar el archivo ISO a la memoria.
+- **Progreso:** indicador durante el proceso (cuando el sistema lo permite).
+- **Multiplataforma:** interfaz Flutter y motores específicos para cada sistema.
+
+## Compatibilidad actual (0.1.0)
+
+| Plataforma | Generación CI | Escritura | Notas |
+|---|---|---|---|
+| Linux | Bundle x64 | Sí, mediante `pkexec` + `dd` | Requiere polkit y `udisksctl` para desmontar particiones. |
+| Windows | Bundle x64 | Experimental | Ejecutar como administrador; algunas unidades requieren desmontaje manual. |
+| Android | APK debug | Experimental | Requiere adaptador **OTG**, permiso USB y dispositivo mass-storage compatible; no hay soporte sin USB físico conectado. |
+
+**Importante:** que una imagen se grabe correctamente no garantiza que sea arrancable. Depende de la ISO/IMG y del firmware de la PC.
+
+## Instalación y compilación
+
+Abre **CI/CD → Pipelines** en GitLab y selecciona una ejecución exitosa. Descarga los **artifacts** de `build_linux`, `build_windows` o `build_android`. El APK es de pruebas (debug), no una versión de Play Store.
+
+Para ejecutar localmente necesitas Flutter SDK, y para generar los archivos nativos por primera vez:
+
+```bash
+flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
+python3 scripts/bootstrap_android.py
+flutter pub get
+flutter run -d linux
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Xevrion/usbladk.git
-git branch -M main
-git push -uf origin main
+
+En Windows, ejecuta los comandos en PowerShell y sustituye `python3` por `python`. El paso `bootstrap_android.py` instala el código Kotlin para USB host.
+
+**No conectes un USB que tenga archivos importantes.** Una grabación sobrescribe sus particiones y datos.
+
+## Uso
+
+1. Conecta una memoria USB que puedas borrar.
+2. Elige una imagen `.iso` o `.img`.
+3. Pulsa **Buscar dispositivos** y selecciona el USB correspondiente.
+4. Revisa nombre y capacidad; confirma la operación escribiendo **BORRAR**.
+5. Inicia el proceso, espera la finalización y expulsa el dispositivo de forma segura.
+
+## Seguridad
+
+El programa rechaza imágenes mayores que el dispositivo, no lista discos locales internos y vuelve a comprobar el destino antes de escribir. En Linux evita dispositivos que tengan puntos de montaje del sistema; en Windows evita discos identificados como de arranque/sistema. La detección no es infalible: **verifica siempre qué unidad seleccionaste**. No se han realizado pruebas físicas en todos los dispositivos o sistemas.
+
+**Android:** muchos teléfonos no admiten dispositivos USB sin OTG; la app no puede inventar esa capacidad. El acceso USB depende de permisos del sistema.
+
+## Arquitectura
+
+```text
+lib/
+  main.dart                Interfaz y confirmación
+  services/usb_service.dart Motor Linux, Windows y canal Android
+native/android/
+  MainActivity.kt           Motor Android USB host
+scripts/
+  bootstrap_android.py      Integra el motor Android al proyecto Flutter
+assets/
+  windows_flash.ps1         Grabador Windows (requiere permisos de administrador)
+.gitlab-ci.yml              Builds en la nube
 ```
 
-## Integrate with your tools
+## Contribuir
 
-* [Set up project integrations](https://gitlab.com/Xevrion/usbladk/-/settings/integrations)
+Abre un issue, documenta el sistema operativo y adjunta mensajes de error (sin información privada). Se agradecen pruebas con memorias desechables, correcciones y mejoras de accesibilidad.
 
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Licencia:** MIT · **Autor:** Xevrion Dev · **Estado:** 0.1.0 experimental
