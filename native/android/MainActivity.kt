@@ -12,6 +12,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import me.jahnen.libaums.core.UsbMassStorageDevice
+import me.jahnen.libaums.core.driver.BlockDeviceDriver
 import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -51,6 +52,21 @@ class MainActivity : FlutterActivity() {
         usbManager().requestPermission(device, PendingIntent.getBroadcast(this, 0, intent, flags))
     }
 
+    // libaums 0.10.0 keeps its raw block driver private. The public
+    // partitions API would offset writes and corrupt the target partition
+    // rather than write an ISO's partition table. Use a guarded lookup here.
+    // This experimental backend must still be tested with real OTG hardware.
+    private fun rawBlockDriver(device: UsbMassStorageDevice): BlockDeviceDriver {
+        val field = device.javaClass.declaredFields.firstOrNull {
+            BlockDeviceDriver::class.java.isAssignableFrom(it.type)
+        } ?: throw IllegalStateException(
+            "Esta versión de libaums no ofrece un controlador de bloques raw."
+        )
+        field.isAccessible = true
+        return field.get(device) as? BlockDeviceDriver
+            ?: throw IllegalStateException("El controlador USB aún no está inicializado.")
+    }
+
     private fun listUsb(result: MethodChannel.Result) {
         try {
             val manager = usbManager()
@@ -60,7 +76,7 @@ class MainActivity : FlutterActivity() {
                 if (manager.hasPermission(device)) {
                     try {
                         dev.init()
-                        val block = dev.blockDevice
+                        val block = rawBlockDriver(dev)
                         bytes = block.blocks * block.blockSize.toLong()
                     } catch (_: Exception) {
                         // Unsupported USB controllers stay visible with size 0.
@@ -99,7 +115,7 @@ class MainActivity : FlutterActivity() {
             }
             massDevice = device
             device.init()
-            val block = device.blockDevice
+            val block = rawBlockDriver(device)
             val blockSize = block.blockSize
             val capacity = block.blocks * blockSize.toLong()
             if (blockSize < 256 || blockSize > 65536 || imageSize > capacity) {

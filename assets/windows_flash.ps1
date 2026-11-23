@@ -18,7 +18,7 @@ $targetPath = '\\.\PHYSICALDRIVE' + $DiskNumber
 $input = [System.IO.File]::OpenRead($source.FullName)
 $output = $null
 try {
-  $output = New-Object System.IO.FileStream(
+  $output = [System.IO.FileStream]::new(
     $targetPath,
     [System.IO.FileMode]::Open,
     [System.IO.FileAccess]::Write,
@@ -26,7 +26,7 @@ try {
     1048576,
     [System.IO.FileOptions]::WriteThrough
   )
-  $buffer = New-Object byte[] (1048576)
+  $buffer = [byte[]]::new(1048576)
   $count = [int64]0
   while (($read = $input.Read($buffer, 0, $buffer.Length)) -gt 0) {
     $output.Write($buffer, 0, $read)
