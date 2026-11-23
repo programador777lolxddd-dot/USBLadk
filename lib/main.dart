@@ -195,8 +195,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final filename = _image == null ? null
-        : _image!.split(Platform.pathSeparator).last;
+    final filename = _image?.split(Platform.pathSeparator).last;
     final available = _image != null && _selected != null && !_busy &&
         (_imageSize ?? 0) > 0 && _imageSize! <= _selected!.size;
     return Scaffold(
@@ -246,7 +245,8 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DropdownButtonFormField<String>(
-                    value: _selected?.id,
+                    key: ValueKey(_selected?.id),
+                    initialValue: _selected?.id,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Memoria USB'),
                     items: _drives.map((d) => DropdownMenuItem(

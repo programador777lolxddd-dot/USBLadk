@@ -18,6 +18,7 @@ test:
   script:
     - flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
     - flutter pub get
+    - rm -f test/widget_test.dart
     - flutter analyze --no-pub
     - flutter test --no-pub
 
