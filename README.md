@@ -87,4 +87,4 @@ assets/
 
 Abre un issue, documenta el sistema operativo y adjunta mensajes de error (sin información privada). Se agradecen pruebas con memorias desechables, correcciones y mejoras de accesibilidad.
 
-**Licencia:** MIT · **Autor:** Xevrion Dev · **Estado:** 0.1.0 experimental
+**Licencia:** Apache 2.0 · **Autor:** Xevrion Dev · **Estado:** 0.1.0 experimental
