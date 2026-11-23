@@ -10,7 +10,7 @@ Aplicación de código abierto para grabar imágenes **ISO / IMG** en memorias U
 
 [![GitLab CI](https://gitlab.com/Xevrion/usbladk/badges/main/pipeline.svg)](https://gitlab.com/Xevrion/usbladk/-/pipelines)
 ![Version](https://img.shields.io/badge/version-0.1.0-14b8ff)
-![MIT](https://img.shields.io/badge/license-MIT-blue)
+![MIT](https://img.shields.io/badge/license-Apache2.0-blue)
 
 [Descargas de CI](https://gitlab.com/Xevrion/usbladk/-/pipelines) · [Código fuente](https://gitlab.com/Xevrion/usbladk) · [Reportar error](https://gitlab.com/Xevrion/usbladk/-/issues)
 
