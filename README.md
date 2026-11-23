@@ -1,90 +1,159 @@
 <div align="center">
 
-<img src="assets/usbladk.svg" alt="USBLadk" width="116">
+<img src="assets/usbladk.svg" alt="Logo completo de USBLadk" width="150" height="150">
 
-# USBLadk
+# ⚡ USBLadk
 
-**Tu imagen. Tu USB. Tu arranque.**
+### Tu imagen. Tu USB. Tu arranque.
 
-Aplicación de código abierto para grabar imágenes **ISO / IMG** en memorias USB desde **Linux, Windows y Android**.
+**Crea memorias USB de arranque con una interfaz simple, moderna y de código abierto.**
 
-[![GitLab CI](https://gitlab.com/Xevrion/usbladk/badges/main/pipeline.svg)](https://gitlab.com/Xevrion/usbladk/-/pipelines)
-![Version](https://img.shields.io/badge/version-0.1.0-14b8ff)
-[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+Compatible con **Linux · Windows · Android** *(v0.1.0 experimental)*
 
-[Descargas de CI](https://gitlab.com/Xevrion/usbladk/-/pipelines) · [Código fuente](https://gitlab.com/Xevrion/usbladk) · [Reportar error](https://gitlab.com/Xevrion/usbladk/-/issues)
+<br>
+
+[![Pipeline](https://gitlab.com/Xevrion/usbladk/badges/main/pipeline.svg)](https://gitlab.com/Xevrion/usbladk/-/pipelines)
+![Flutter](https://img.shields.io/badge/Flutter-multiplataforma-02569B?logo=flutter&logoColor=white)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-14B8FF)
+[![Apache License 2.0](https://img.shields.io/badge/licencia-Apache--2.0-8A63D2)](LICENSE)
+
+**[📦 Obtener la app](#-descargas) · [✨ Funciones](#-características) · [🛠️ Compilar](#%EF%B8%8F-compilar-desde-el-c%C3%B3digo) · [🛡️ Seguridad](#%EF%B8%8F-seguridad)**
 
 </div>
 
 ---
 
-## ¿Qué puede hacer?
+## 🌌 ¿Qué es USBLadk?
 
-- **ISO / IMG:** seleccionar una imagen local y validar su tamaño.
-- **USB real:** detectar unidades USB, sin presentar discos internos como destino.
-- **Protección:** confirmación explícita, tamaño comprobado y advertencias antes de sobrescribir.
-- **Escritura por bloques:** no se limita a copiar el archivo ISO a la memoria.
-- **Progreso:** indicador durante el proceso (cuando el sistema lo permite).
-- **Multiplataforma:** interfaz Flutter y motores específicos para cada sistema.
+**USBLadk** es una herramienta libre para escribir imágenes **ISO** e **IMG** directamente en memorias USB. Su objetivo es que preparar un medio de arranque sea fácil de entender, sin menús complicados.
 
-## Compatibilidad actual (0.1.0)
+<div align="center">
 
-| Plataforma | Generación CI | Escritura | Notas |
+**📁 ISO / IMG → ⚡ USBLadk → 🔌 Memoria USB**
+
+</div>
+
+> **Estado del proyecto:** versión **0.1.0 experimental**. Las compilaciones automáticas han pasado, pero todavía falta validar la grabación y el arranque con hardware USB real en los diferentes sistemas.
+
+## ✨ Características
+
+| | Función | Descripción |
+|:---:|---|---|
+| 📂 | **ISO e IMG** | Selección de imágenes locales para grabar. |
+| 🔌 | **Detección de USB** | Lista dispositivos externos compatibles. |
+| 🔎 | **Comprobación de tamaño** | Rechaza imágenes vacías o mayores que la capacidad de destino. |
+| 🛡️ | **Confirmación antes de borrar** | Exige escribir **BORRAR** antes de sobrescribir datos. |
+| 📊 | **Progreso de escritura** | Muestra el avance cuando el sistema lo permite. |
+| 🎨 | **Interfaz moderna** | Aplicación Flutter con tema oscuro. |
+| 🌍 | **Varias plataformas** | Motores específicos para Linux, Windows y Android. |
+
+---
+
+## 📦 Descargas
+
+Los archivos se construyen automáticamente en los runners de **GitLab CI/CD**. En los enlaces se descarga un **ZIP de artefactos** con el programa correspondiente.
+
+| Sistema | Paquete | Descarga | Estado |
 |---|---|---|---|
-| Linux | Bundle x64 | Sí, mediante `pkexec` + `dd` | Requiere polkit y `udisksctl` para desmontar particiones. |
-| Windows | Bundle x64 | Experimental | Ejecutar como administrador; algunas unidades requieren desmontaje manual. |
-| Android | APK debug | Experimental | Requiere adaptador **OTG**, permiso USB y dispositivo mass-storage compatible; no hay soporte sin USB físico conectado. |
+| 🐧 **Linux x64** | Carpeta de aplicación comprimida | [Descargar Linux](https://gitlab.com/Xevrion/usbladk/-/jobs/artifacts/main/download?job=build_linux) | Compila |
+| 🪟 **Windows x64** | Aplicación y archivos necesarios | [Descargar Windows](https://gitlab.com/Xevrion/usbladk/-/jobs/artifacts/main/download?job=build_windows) | Compila |
+| 🤖 **Android** | `USBLadk-Android-debug.apk` | [Descargar APK](https://gitlab.com/Xevrion/usbladk/-/jobs/artifacts/main/download?job=build_android) | Compila · experimental |
 
-**Importante:** que una imagen se grabe correctamente no garantiza que sea arrancable. Depende de la ISO/IMG y del firmware de la PC.
+**También puedes revisar todas las compilaciones en [CI/CD → Pipelines](https://gitlab.com/Xevrion/usbladk/-/pipelines).**
 
-## Instalación y compilación
+<details>
+<summary><strong>📋 Requisitos y observaciones por sistema</strong></summary>
 
-Abre **CI/CD → Pipelines** en GitLab y selecciona una ejecución exitosa. Descarga los **artifacts** de `build_linux`, `build_windows` o `build_android`. El APK es de pruebas (debug), no una versión de Play Store.
+- **Linux:** la escritura usa `pkexec`, `dd` y `udisksctl`. Necesita las herramientas del sistema y autorización de administrador.
+- **Windows:** el acceso al disco físico necesita ejecutar la aplicación como administrador. Algunos dispositivos requieren desmontaje manual.
+- **Android:** se necesita **USB OTG**, permisos del sistema y una memoria USB mass-storage compatible. El APK publicado es de **pruebas (debug)**, no de Google Play.
 
-Para ejecutar localmente necesitas Flutter SDK, y para generar los archivos nativos por primera vez:
+</details>
+
+## 🧭 Cómo funciona
+
+1. **📂 Elige tu imagen:** selecciona un archivo `.iso` o `.img`.
+2. **🔌 Conecta una memoria USB:** usa una unidad que puedas borrar por completo.
+3. **🔎 Busca dispositivos:** comprueba cuidadosamente el nombre y la capacidad.
+4. **🛡️ Confirma la operación:** escribe `BORRAR` en el cuadro de seguridad.
+5. **⚡ Inicia la escritura:** no desconectes la unidad durante el proceso.
+6. **✅ Finaliza:** cuando termine, expulsa el dispositivo de forma segura.
+
+> **⚠️ Advertencia importante**
+>
+> Grabar una imagen **sobrescribe los datos y las particiones del USB seleccionado**. Haz una copia de los archivos que quieras conservar. La detección automática no sustituye la comprobación manual del destino. **No uses discos con información importante para las primeras pruebas.**
+
+---
+
+## 🛠️ Compilar desde el código
+
+Requiere el [SDK oficial de Flutter](https://docs.flutter.dev/get-started/install) y las herramientas nativas de la plataforma en que vayas a compilar.
 
 ```bash
+git clone https://gitlab.com/Xevrion/usbladk.git
+cd usbladk
 flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
 python3 scripts/bootstrap_android.py
 flutter pub get
-flutter run -d linux
 ```
 
-En Windows, ejecuta los comandos en PowerShell y sustituye `python3` por `python`. El paso `bootstrap_android.py` instala el código Kotlin para USB host.
+**Generar la app** para tu plataforma:
 
-**No conectes un USB que tenga archivos importantes.** Una grabación sobrescribe sus particiones y datos.
+```bash
+flutter build linux --release
+# o
+flutter build windows --release
+# o
+flutter build apk --debug
+```
 
-## Uso
+En **Windows**, usa PowerShell y reemplaza `python3` por `python`. El paso `bootstrap_android.py` integra el código Kotlin del motor USB OTG; es necesario al preparar el proyecto Android.
 
-1. Conecta una memoria USB que puedas borrar.
-2. Elige una imagen `.iso` o `.img`.
-3. Pulsa **Buscar dispositivos** y selecciona el USB correspondiente.
-4. Revisa nombre y capacidad; confirma la operación escribiendo **BORRAR**.
-5. Inicia el proceso, espera la finalización y expulsa el dispositivo de forma segura.
-
-## Seguridad
-
-El programa rechaza imágenes mayores que el dispositivo, no lista discos locales internos y vuelve a comprobar el destino antes de escribir. En Linux evita dispositivos que tengan puntos de montaje del sistema; en Windows evita discos identificados como de arranque/sistema. La detección no es infalible: **verifica siempre qué unidad seleccionaste**. No se han realizado pruebas físicas en todos los dispositivos o sistemas.
-
-**Android:** muchos teléfonos no admiten dispositivos USB sin OTG; la app no puede inventar esa capacidad. El acceso USB depende de permisos del sistema.
-
-## Arquitectura
+### 🧩 Estructura del proyecto
 
 ```text
-lib/
-  main.dart                Interfaz y confirmación
-  services/usb_service.dart Motor Linux, Windows y canal Android
-native/android/
-  MainActivity.kt           Motor Android USB host
-scripts/
-  bootstrap_android.py      Integra el motor Android al proyecto Flutter
-assets/
-  windows_flash.ps1         Grabador Windows (requiere permisos de administrador)
-.gitlab-ci.yml              Builds en la nube
+USBLadk/
+├── assets/
+│   ├── usbladk.svg           # Logo vectorial
+│   └── windows_flash.ps1     # Escritura en Windows
+├── lib/
+│   ├── main.dart             # Interfaz Flutter
+│   └── services/
+│       └── usb_service.dart  # Gestión de imágenes y unidades USB
+├── native/
+│   └── android/
+│       └── MainActivity.kt   # Integración Android OTG
+├── scripts/
+│   └── bootstrap_android.py  # Preparación Android
+├── test/
+├── .gitlab-ci.yml            # Compilaciones en la nube
+├── LICENSE
+└── README.md
 ```
 
-## Contribuir
+## 🛡️ Seguridad y limitaciones
 
-Abre un issue, documenta el sistema operativo y adjunta mensajes de error (sin información privada). Se agradecen pruebas con memorias desechables, correcciones y mejoras de accesibilidad.
+- El programa intenta mostrar **solo unidades USB** y vuelve a comprobar el destino antes de grabar.
+- En Linux bloquea determinadas particiones del sistema; en Windows comprueba las marcas de disco de arranque/sistema.
+- Es posible que una imagen se copie correctamente pero **no sea arrancable**: también depende de su formato y del firmware de la computadora.
+- La compatibilidad con memorias, controladores y teléfonos **aún necesita pruebas físicas**.
 
-**Licencia:** Apache 2.0 · **Autor:** Xevrion Dev · **Estado:** 0.1.0 experimental
+## 🤝 Contribuir
+
+¿Encontraste un error? Abre un [issue](https://gitlab.com/Xevrion/usbladk/-/issues), indica el sistema operativo y explica cómo reproducirlo, evitando publicar datos privados.
+
+Las mejoras de seguridad, compatibilidad, traducciones y diseño son bienvenidas.
+
+---
+
+<div align="center">
+
+**USBLadk** · Hecho con Flutter · **Open Source**
+
+📜 Distribuido bajo la **[Apache License 2.0](LICENSE)**
+
+**Xevrion Dev · 2026**
+
+<sub>Un proyecto para preparar memorias de arranque con más claridad y control.</sub>
+
+</div>
