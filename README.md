@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/usbladk.svg" alt="Logo completo de USBLadk" width="150" height="150">
+<img src="assets/USBLadk-mini.png" alt="Logo oficial USBLadk" width="175">
 
 # ⚡ USBLadk
 
@@ -114,7 +114,8 @@ En **Windows**, usa PowerShell y reemplaza `python3` por `python`. El paso `boot
 ```text
 USBLadk/
 ├── assets/
-│   ├── usbladk.svg           # Logo vectorial
+│   ├── USBLadk-mini.png      # Logo oficial PNG (256x256)
+│   ├── usbladk.svg           # Variante SVG anterior
 │   └── windows_flash.ps1     # Escritura en Windows
 ├── lib/
 │   ├── main.dart             # Interfaz Flutter
