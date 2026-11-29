@@ -1,0 +1,91 @@
+name: Build USBLadk
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+      - run: flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
+      - run: flutter pub get
+      - run: rm -f test/widget_test.dart && flutter analyze --no-pub && flutter test --no-pub
+  linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - run: flutter create --platforms=linux --org com.usbladk --project-name usbladk .
+      - run: flutter pub get && flutter build linux --release
+      - run: mkdir -p dist && tar -czf dist/USBLadk-Linux-x64.tar.gz -C build/linux/x64/release/bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: USBLadk-Linux
+          path: dist/*
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+      - run: flutter create --platforms=windows --org com.usbladk --project-name usbladk .
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/USBLadk-Windows-x64.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: USBLadk-Windows
+          path: dist/*
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+      - run: flutter create --platforms=android --org com.usbladk --project-name usbladk .
+      - run: python3 scripts/bootstrap_android.py
+      - run: flutter pub get && flutter build apk --debug
+      - run: mkdir -p dist && cp build/app/outputs/flutter-apk/app-debug.apk dist/USBLadk-Android-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: USBLadk-Android
+          path: dist/*
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" dist/* --repo "$REPO" --verify-tag --title "$TAG" --notes "Experimental build; hardware validation pending." --prerelease
