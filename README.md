@@ -12,7 +12,7 @@ Compatible con **Linux · Windows · Android** *(v0.1.0 experimental)*
 
 <br>
 
-[![Pipeline](https://gitlab.com/Xevrion/usbladk/badges/main/pipeline.svg)](https://gitlab.com/Xevrion/usbladk/-/pipelines)
+[![GitHub Actions](https://github.com/programador777lolxddd-dot/USBLadk/actions/workflows/build.yml/badge.svg)](https://github.com/programador777lolxddd-dot/USBLadk/actions/workflows/build.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-multiplataforma-02569B?logo=flutter&logoColor=white)
 ![Versión](https://img.shields.io/badge/versi%C3%B3n-0.1.0-14B8FF)
 [![Apache License 2.0](https://img.shields.io/badge/licencia-Apache--2.0-8A63D2)](LICENSE)
@@ -51,7 +51,7 @@ Compatible con **Linux · Windows · Android** *(v0.1.0 experimental)*
 
 ## 📦 Descargas
 
-Los archivos se construyen automáticamente en los runners de **GitLab CI/CD**. En los enlaces se descarga un **ZIP de artefactos** con el programa correspondiente.
+Las nuevas compilaciones se publicarán mediante **GitHub Actions**. Consulta [la página oficial](https://usbladk.vercel.app/) para descargar los paquetes disponibles. Los enlaces anteriores de GitLab se mantienen temporalmente como respaldo.
 
 | Sistema | Paquete | Descarga | Estado |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Los archivos se construyen automáticamente en los runners de **GitLab CI/CD**. 
 | 🪟 **Windows x64** | Aplicación y archivos necesarios | [Descargar Windows](https://gitlab.com/Xevrion/usbladk/-/jobs/artifacts/main/download?job=build_windows) | Compila |
 | 🤖 **Android** | `USBLadk-Android-debug.apk` | [Descargar APK](https://gitlab.com/Xevrion/usbladk/-/jobs/artifacts/main/download?job=build_android) | Compila · experimental |
 
-**También puedes revisar todas las compilaciones en [CI/CD → Pipelines](https://gitlab.com/Xevrion/usbladk/-/pipelines).**
+**También puedes revisar todas las compilaciones en [GitHub Actions](https://github.com/programador777lolxddd-dot/USBLadk/actions).**
 
 <details>
 <summary><strong>📋 Requisitos y observaciones por sistema</strong></summary>
@@ -90,8 +90,8 @@ Los archivos se construyen automáticamente en los runners de **GitLab CI/CD**. 
 Requiere el [SDK oficial de Flutter](https://docs.flutter.dev/get-started/install) y las herramientas nativas de la plataforma en que vayas a compilar.
 
 ```bash
-git clone https://gitlab.com/Xevrion/usbladk.git
-cd usbladk
+git clone https://github.com/programador777lolxddd-dot/USBLadk.git
+cd USBLadk
 flutter create --platforms=linux,windows,android --org com.usbladk --project-name usbladk .
 python3 scripts/bootstrap_android.py
 flutter pub get
@@ -127,7 +127,8 @@ USBLadk/
 ├── scripts/
 │   └── bootstrap_android.py  # Preparación Android
 ├── test/
-├── .gitlab-ci.yml            # Compilaciones en la nube
+├── .github/workflows/        # Compilaciones en la nube
+├── .gitlab-ci.yml            # Configuración anterior
 ├── LICENSE
 └── README.md
 ```
@@ -141,7 +142,7 @@ USBLadk/
 
 ## 🤝 Contribuir
 
-¿Encontraste un error? Abre un [issue](https://gitlab.com/Xevrion/usbladk/-/issues), indica el sistema operativo y explica cómo reproducirlo, evitando publicar datos privados.
+¿Encontraste un error? Abre un [issue](https://github.com/programador777lolxddd-dot/USBLadk/issues), indica el sistema operativo y explica cómo reproducirlo, evitando publicar datos privados.
 
 Las mejoras de seguridad, compatibilidad, traducciones y diseño son bienvenidas.
 
